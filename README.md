@@ -1,6 +1,6 @@
 # innertubex (Go)
 
-Pure-Go rewrite of [`MetrolistGroup/innertubex`](https://github.com/miukyo/innertubex) (and [`MetrolistGroup/quackjs`](https://github.com/MetrolistGroup/quackjs)) with **zero external dependencies** and **`CGO_ENABLED=0`**.
+Pure-Go rewrite of [`MetrolistGroup/innertubex`](https://github.com/MetrolistGroup/innertubex) (and [`MetrolistGroup/quackjs`](https://github.com/MetrolistGroup/quackjs)) with **zero external dependencies** and **`CGO_ENABLED=0`**.
 
 ## Requirements
 
@@ -47,15 +47,11 @@ func main() {
 	it := innertubex.New(&http.Client{})
 	defer it.Close()
 
-	resp, err := it.Search(ctx, "never gonna give you up", pages.FilterSongs, "")
+	page, err := pages.GetSearchPage(ctx, it, "never gonna give you up", pages.SearchFilterSongs)
 	if err != nil {
 		panic(err)
 	}
-	page, err := pages.ParseSearchPage(resp)
-	if err != nil {
-		panic(err)
-	}
-	fmt.Printf("items=%d continuation=%s\n", len(page.Items), page.Continuation)
+	fmt.Printf("items=%d continuation=%v\n", len(page.Items()), page.Continuation)
 }
 ```
 
@@ -97,6 +93,16 @@ if stream.SabrBootstrap != nil {
 }
 ```
 
+### Runnable Examples
+
+| Example | Command |
+| --- | --- |
+| Search & paginate | `go run ./examples/search -query "never gonna give you up" -filter songs -pages 1` |
+| Browse pages, queues & lyrics | `go run ./examples/browse -mode home` (or `-mode lyrics -id dQw4w9WgXcQ`, `-mode album -id MPREb_...`, `-mode queue -id dQw4w9WgXcQ`) |
+| Extract audio/video stream (optionally save) | `go run ./examples/extract -id dQw4w9WgXcQ -quality HIGH` (add `-out audio.bin` or `-video -max-height 720`) |
+| Timed transcripts (standard YouTube / Music) | `go run ./examples/transcript -id dQw4w9WgXcQ -client web -limit 30` |
+| Compile & run `quackjs` player decipher/n-transform | `go run ./examples/quackjs -player-js /path/to/base.js.gz` (omit `-player-js` to fetch live) |
+
 ### Playback harness CLI
 
 ```sh
@@ -132,5 +138,5 @@ CGO_ENABLED=0 QUACKJS_FIXTURES_DIR=/path/to/quackjs/fixtures go test -v -count=1
 Licensed under the **GNU General Public License v3.0** — see [LICENSE](./LICENSE).
 
 Rewritten in Go from:
-- [`MetrolistGroup/innertubex`](https://github.com/miukyo/innertubex) (`e1909869d447f6bc8b570f61c03070e61ea974bc`)
+- [`MetrolistGroup/innertubex`](https://github.com/MetrolistGroup/innertubex) (`e1909869d447f6bc8b570f61c03070e61ea974bc`)
 - [`MetrolistGroup/quackjs`](https://github.com/MetrolistGroup/quackjs) (`d867d98f9f2562009399cdfecd67e626a086f878`)
